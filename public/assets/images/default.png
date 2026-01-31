@@ -1,0 +1,8 @@
+<!-- Default Product Image Placeholder -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+    <rect width="400" height="400" fill="#e9ecef"/>
+    <circle cx="200" cy="150" r="50" fill="#999"/>
+    <path d="M 100 250 L 200 150 L 300 250" stroke="#999" stroke-width="2" fill="none"/>
+    <rect x="100" y="250" width="200" height="100" fill="#999" opacity="0.3"/>
+    <text x="200" y="380" font-family="Arial" font-size="20" text-anchor="middle" fill="#666">No Image</text>
+</svg>

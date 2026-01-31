@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LAB 15 - Deploy, Cấu hình & Log</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Times New Roman', serif;
+            line-height: 1.8;
+            color: #333;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 40px;
+            background: white;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #333;
+            padding-bottom: 20px;
+        }
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        .header p {
+            font-size: 14px;
+        }
+        .section {
+            margin: 30px 0;
+        }
+        .section h2 {
+            font-size: 18px;
+            font-weight: bold;
+            margin: 20px 0 15px 0;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #ddd;
+            color: #000;
+        }
+        .section h3 {
+            font-size: 15px;
+            font-weight: bold;
+            margin: 15px 0 10px 0;
+            color: #000;
+        }
+        .subsection {
+            margin-left: 30px;
+        }
+        ul, ol {
+            margin-left: 30px;
+            margin-bottom: 15px;
+        }
+        li {
+            margin-bottom: 8px;
+            text-align: justify;
+        }
+        .code-block {
+            background: #f9f9f9;
+            border: 1px solid #ddd;
+            border-left: 4px solid #007bff;
+            padding: 12px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            overflow-x: auto;
+            line-height: 1.5;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        table th, table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+        table th {
+            background: #f0f0f0;
+            font-weight: bold;
+        }
+        .checklist {
+            background: #f9f9f9;
+            padding: 15px;
+            border-left: 4px solid #28a745;
+            margin: 15px 0;
+        }
+        .checklist ul li::before {
+            content: "☐ ";
+            margin-right: 8px;
+            font-weight: bold;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 2px solid #333;
+            font-size: 14px;
+        }
+        .page-break {
+            page-break-after: always;
+            display: none;
+        }
+        .highlight {
+            background: #fffacd;
+            padding: 2px 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER -->
+        <div class="header">
+            <h1>BÁO CÁO LAB 15</h1>
+            <h2 style="font-size: 18px; font-weight: normal;">Quản trị & Triển khai: Deploy, Cấu hình, Log</h2>
+            <p><strong>Môn học:</strong> IT3220 – Lập trình Web với PHP</p>
+            <p><strong>Chủ đề:</strong> Option 2 – Quản lý Sản phẩm</p>
+            <p><strong>Ngày nộp:</strong> Tháng 01 năm 2026</p>
+        </div>
+
+        <!-- 1. GIỚI THIỆU LAB 15 -->
+        <div class="section">
+            <h2>1. GIỚI THIỆU LAB 15</h2>
+            
+            <h3>1.1 Mục tiêu của Lab 15</h3>
+            <div class="subsection">
+                <p style="text-align: justify;">
+                    Lab 15 là giai đoạn quan trọng trong quy trình phát triển ứng dụng web thực tế, tập trung vào ba khía cạnh chính:
+                </p>
+                <ul>
+                    <li><strong>Deploy (Triển khai):</strong> Chuyển ứng dụng từ môi trường phát triển (development) sang môi trường sản xuất (production), đảm bảo ứng dụng hoạt động ổn định trên máy chủ thực tế.</li>
+                    <li><strong>Cấu hình (Configuration):</strong> Tách biệt cấu hình môi trường (database, email, API key) khỏi code nguồn, áp dụng các best practice như config.local.php cho dev và config.prod.php cho production.</li>
+                    <li><strong>Log (Ghi nhật ký):</strong> Xây dựng hệ thống ghi log toàn diện để ghi nhận lỗi, cảnh báo, và thông tin debug, giúp tìm kiếm và xử lý vấn đề nhanh chóng trên production mà không hiển thị lỗi cho end-user.</li>
+                </ul>
+            </div>
+
+            <h3>1.2 Vai trò của Lab 15 trong quy trình phát triển web thực tế</h3>
+            <div class="subsection">
+                <p style="text-align: justify;">
+                    Trong thực tế, việc phát triển ứng dụng web không chỉ dừng lại ở việc viết code hoàn chỉnh (như Lab 14). Sau khi ứng dụng được phát triển xong, nó cần phải được triển khai lên máy chủ (hosting), cấu hình để phù hợp với môi trường production, và có hệ thống ghi log để theo dõi tình trạng hoạt động.
+                </p>
+                <ul>
+                    <li>Giúp sinh viên hiểu được <strong>quy trình triển khai thực tế</strong> từ commit code đến deployment lên server.</li>
+                    <li>Rèn luyện kỹ năng <strong>quản lý cấu hình</strong> theo chuẩn DevOps (không lưu mật khẩu, API key trong code).</li>
+                    <li>Học cách <strong>xử lý lỗi một cách chuyên nghiệp</strong>, tắt hiển thị chi tiết lỗi cho end-user nhưng ghi nhận đầy đủ cho admin debug.</li>
+                    <li>Chuẩn bị cho công việc thực tế khi tham gia dự án web trong công ty.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 2. TOPIC 1 -->
+        <div class="section">
+            <h2>2. TOPIC 1 – ĐÓNG GÓI DỰ ÁN & CẤU HÌNH MÔI TRƯỜNG</h2>
+
+            <h3>2.1 Cấu trúc thư mục dự án sau khi đóng gói</h3>
+            <div class="subsection">
+                <p style="text-align: justify;">
+                    Dự án Quản lý Sản phẩm (Product Manager) được tổ chức theo chuẩn MVC, với cấu trúc thư mục rõ ràng để dễ bảo trì và triển khai:
+                </p>
+                <div class="code-block">
+lab14_product_manager/
+├── index.php                      # Front Controller - điểm vào của ứng dụng
+├── config/
+│   └── database.php              # Cấu hình kết nối database
+├── models/
+│   └── Product.php               # Model xử lý logic dữ liệu sản phẩm
+├── controllers/
+│   └── ProductController.php      # Controller điều phối yêu cầu
+├── helpers/
+│   └── flash.php                 # Hàm hỗ trợ flash message
+├── views/
+│   ├── layout/
+│   │   ├── header.php            # Layout header - navbar
+│   │   └── footer.php            # Layout footer - scripts
+│   └── products/
+│       ├── index.php             # View danh sách sản phẩm (pagination)
+│       ├── create.php            # View form thêm sản phẩm
+│       ├── edit.php              # View form chỉnh sửa sản phẩm
+│       └── show.php              # View chi tiết một sản phẩm
+├── public/
+│   ├── assets/
+│   │   ├── css/
+│   │   │   └── style.css         # Stylesheet Bootstrap custom
+│   │   ├── js/
+│   │   │   └── script.js         # JavaScript utilities
+│   │   └── images/
+│   │       └── default.png       # Ảnh mặc định khi không upload
+│   └── uploads/                  # Thư mục lưu ảnh upload (writable)
+├── storage/logs/                 # Thư mục lưu file log (writable)
+└── .htaccess                     # Apache config - rewrite URL, security
+                </div>
+            </div>
+
+            <h3>2.2 Giải thích vai trò từng thư mục</h3>
+            <div class="subsection">
+                <table>
+                    <tr>
+                        <th style="width: 20%;">Thư mục</th>
+                        <th>Vai trò</th>
+                    </tr>
+                    <tr>
+                        <td><strong>index.php</strong></td>
+                        <td>Front Controller - điểm vào duy nhất của ứng dụng. Xử lý routing, tải cấu hình, gợi ý lỗi database.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>config/</strong></td>
+                        <td>Chứa cấu hình ứng dụng (database, email, timezone). Không commit lên git nếu chứa mật khẩu.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>models/</strong></td>
+                        <td>Chứa các class Model xử lý logic dữ liệu và tương tác với database.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>controllers/</strong></td>
+                        <td>Chứa các class Controller nhận request, xử lý business logic, gọi model và load view.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>helpers/</strong></td>
+                        <td>Chứa các hàm helper (flash messages, validation, utilities).</td>
+                    </tr>
+                    <tr>
+                        <td><strong>views/</strong></td>
+                        <td>Chứa các file template HTML (layout + view cho từng action).</td>
+                    </tr>
+                    <tr>
+                        <td><strong>public/</strong></td>
+                        <td>Thư mục công khai trên web - chứa assets (CSS, JS), ảnh, và file upload từ user.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>storage/logs/</strong></td>
+                        <td>Thư mục riêng tư - lưu file log ứng dụng. Cần chmod 755 để PHP ghi file được.</td>
+                    </tr>
+                </table>
+            </div>
+
+            <h3>2.3 Tách cấu hình database ra file config/db.php</h3>
+            <div class="subsection">
+                <p style="text-align: justify;">
+                    Hiện tại, cấu hình database nằm trong file <span class="highlight">config/database.php</span>. Trong thực tế production, ta cần tách riêng cấu hình để không hard-code mật khẩu:
+                </p>
+                <div class="code-block">
+// config/database.php (cấu hình chính)
+&lt;?php
+class Database {
+    private $host;
+    private $db_name;
+    private $user;
+    private $pass;
+    private $port = 3306;
+    
+    public function __construct() {
+        // Load cấu hình từ file tương ứng
+        $env = getenv('APP_ENV') ?: 'development';
+        $config = require __DIR__ . '/config.' . $env . '.php';
+        
+        $this->host = $config['db_host'];
+        $this->db_name = $config['db_name'];
+        $this->user = $config['db_user'];
+        $this->pass = $config['db_pass'];
+    }
+    // ... rest of code
+}
+                </div>
+            </div>
+
+            <h3>2.4 Cơ chế config.local.php và config.prod.php</h3>
+            <div class="subsection">
+                <p style="text-align: justify;">
+                    Để quản lý cấu hình linh hoạt theo môi trường, ta sử dụng hai file cấu hình riêng biệt:
+                </p>
+
+                <h4 style="margin-top: 15px; font-weight: bold;">config.local.php (Môi trường phát triển)</h4>
+                <div class="code-block">
+// config/config.local.php
+&lt;?php
+return [
+    'db_host' => 'localhost',
+    'db_name' => 'lab14_db',
+    'db_user' => 'root',
+    'db_pass' => '',
+    'db_port' => 3306,
+    'app_debug' => true,        // Hiển thị lỗi chi tiết
+    'app_log_level' => 'debug',  // Log mọi thứ
+];
+                </div>
+
+                <h4 style="margin-top: 15px; font-weight: bold;">config.prod.php (Môi trường sản xuất)</h4>
+                <div class="code-block">
+// config/config.prod.php
+&lt;?php
+return [
+    'db_host' => getenv('DB_HOST'),        // Từ environment variable
+    'db_name' => getenv('DB_NAME'),
+    'db_user' => getenv('DB_USER'),
+    'db_pass' => getenv('DB_PASS'),
+    'db_port' => (int)getenv('DB_PORT') ?: 3306,
+    'app_debug' => false,                  // Tắt lỗi chi tiết
+    'app_log_level' => 'error',            // Chỉ log lỗi
+];
+                </div>
+
+                <p style="text-align: justify; margin-top: 15px;">
+                    <strong>Ưu điểm của cách này:</strong>
+                </p>
+                <ul>
+                    <li>Không phải thay đổi code khi chuyển từ local sang production.</li>
+                    <li>Bảo mật: Mật khẩu database không lưu trong source code, mà được đặt thông qua environment variable trên server.</li>
+                    <li>Dễ quản lý: Mỗi member trong team có config.local.php riêng, không cần commit.</li>
+                    <li>Linh hoạt: Có thể cấu hình khác nhau cho testing, staging, production.</li>
+                </ul>
+            </div>
+
+            <h3>2.5 Không hard-code thông tin database production</h3>
+            <div class="subsection">
+                <p style="text-align: justify;">
+                    <strong>Quy tắc vàng:</strong> Tuyệt đối không lưu mật khẩu, API key, hoặc thông tin nhạy cảm trong source code!
+                </p>
+                <ul>
+                    <li><span class="highlight">❌ SAI:</span> <code>$password = 'MySecretPass123';</code> (trực tiếp trong code)</li>
+                    <li><span class="highlight">✅ ĐÚNG:</span> <code>$password = getenv('DB_PASS');</code> (từ environment variable)</li>
+                    <li><span class="highlight">✅ ĐÚNG:</span> <code>$password = $_ENV['DB_PASS'];</code> (từ .env file)</li>
+                </ul>
+                <p style="text-align: justify; margin-top: 15px;">
+                    Trên server hosting, tạo file .htaccess hoặc cấu hình PHP để set environment variable:
+                </p>
+                <div class="code-block">
+# .htaccess
+SetEnv DB_HOST db.example.com
+SetEnv DB_NAME production_db
+SetEnv DB_USER db_user
+SetEnv DB_PASS "SecurePassword123!"
+SetEnv DB_PORT 3306
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGE BREAK -->
+        <div class="page-break"></div>
+
+        <!-- 3. TOPIC 2 -->
+        <div class="section">
+            <h2>3. TOPIC 2 – DEPLOY LÊN HOSTING & CHECKLIST TRIỂN KHAI</h2>
+
+            <h3>3.1 Các bước deploy ứng dụng lên hosting</h3>
+            <div class="subsection">
+                <h4 style="margin-top: 15px; font-weight: bold; margin-bottom: 10px;">Bước 1: Export CSDL thành db.sql</h4>
+                <ul style="margin-left: 20px;">
+                    <li>Đăng nhập phpMyAdmin trên máy local: <code>http://localhost:8888/phpmyadmin</code></li>
+                    <li>Chọn database <span class="highlight">lab14_db</span></li>
+                    <li>Tab "Export" → Chọn format SQL → Nhấn "Go"</li>
+                    <li>Lưu file <span class="highlight">db.sql</span> để upload lên server</li>
+                </ul>
+
+                <h4 style="margin-top: 15px; font-weight: bold; margin-bottom: 10px;">Bước 2: Upload source code lên hosting</h4>
+                <ul style="margin-left: 20px;">
+                    <li>Kết nối FTP với hosting (dùng FileZilla, WinSCP, hoặc control panel)</li>
+                    <li>Tải folder <span class="highlight">lab14_product_manager</span> lên thư mục <span class="highlight">public_html</span></li>
+                    <li>Đảm bảo cấu trúc thư mục đúng: <code>public_html/lab14_product_manager/index.php</code></li>
+                    <li>Kiểm tra quyền thư mục: <span class="highlight">public/uploads</span> và <span class="highlight">storage/logs</span> phải có quyền ghi (chmod 755)</li>
+                </ul>
+
+                <h4 style="margin-top: 15px; font-weight: bold; margin-bottom: 10px;">Bước 3: Tạo database và user trên hosting</h4>
+                <ul style="margin-left: 20px;">
+                    <li>Đăng nhập cPanel hoặc control panel của hosting</li>
+                    <li>Vào phần <strong>MySQL Databases</strong> (hoặc tương tự)</li>
+                    <li>Tạo database mới: <span class="highlight">lab14_product_db</span> (đặt tên theo quy tắc hosting)</li>
+                    <li>Tạo user: <span class="highlight">lab14_user</span> với mật khẩu mạnh (16+ ký tự mix)</li>
+                    <li>Cấp quyền user cho database vừa tạo (All Privileges)</li>
+                </ul>
+
+                <h4 style="margin-top: 15px; font-weight: bold; margin-bottom: 10px;">Bước 4: Import db.sql bằng phpMyAdmin</h4>
+                <ul style="margin-left: 20px;">
+                    <li>Đăng nhập phpMyAdmin trên hosting (link do hosting cung cấp)</li>
+                    <li>Chọn database vừa tạo</li>
+                    <li>Tab "Import" → Chọn file <span class="highlight">db.sql</span> đã export</li>
+                    <li>Nhấn "Go" để import. Nếu thành công, sẽ thấy table <span class="highlight">lab14_product</span> với dữ liệu sample</li>
+                </ul>
+
+                <h4 style="margin-top: 15px; font-weight: bold; margin-bottom: 10px;">Bước 5: Cập nhật cấu hình DB</h4>
+                <ul style="margin-left: 20px;">
+                    <li>Sửa file <span class="highlight">config/database.php</span>:</li>
+                </ul>
+                <div class="code-block">
+// config/database.php
+private $host = 'localhost';  // hoặc IP của DB server
+private $db_name = 'lab14_product_db';  // tên DB trên hosting
+private $user = 'lab14_user';           // user vừa tạo
+private $pass = 'SecurePass123!';       // mật khẩu user
+private $port = 3306;
+                </div>
+                <ul style="margin-left: 20px;">
+                    <li>Upload lại file cấu hình lên server</li>
+                </ul>
+
+                <h4 style="margin-top: 15px; font-weight: bold; margin-bottom: 10px;">Bước 6: Kiểm thử ứng dụng</h4>
+                <ul style="margin-left: 20px;">
+                    <li>Truy cập ứng dụng: <code>http://yourdomain.com/lab14_product_manager/</code></li>
+                    <li>Test tất cả tính năng (xem danh sách, phân trang, thêm, sửa, xóa, upload ảnh, flash message)</li>
+                    <li>Nếu lỗi 500, kiểm tra file log hoặc liên hệ support hosting</li>
+                </ul>
+            </div>
+
+            <h3 style="margin-top: 30px;">3.2 CHECKLIST TRIỂN KHAI CHI TIẾT</h3>
+            <div class="checklist">
+                <h4 style="margin: 0 0 15px 0; font-weight: bold;">PHẦN 1: CHUẨN BỊ TRƯỚC KHI DEPLOY</h4>
+                <ul>
+                    <li>Kiểm tra code đã clean (không có var_dump, console.log)</li>
+                    <li>Test toàn bộ tính năng trên máy local: CRUD, upload ảnh, phân trang, flash message</li>
+                    <li>Backup database local bằng export SQL</li>
+                    <li>Tạo file config.prod.php với cấu hình phù hợp hosting</li>
+                    <li>Kiểm tra .htaccess không chặn access đến public folder</li>
+                    <li>Kiểm tra quyền thư mục cần ghi: public/uploads, storage/logs (777 hoặc 755)</li>
+                    <li>Liên hệ hosting xác nhận PHP version >= 7.4, MySQL >= 5.7</li>
+                    <li>Chuẩn bị FTP credentials, cPanel login, phpMyAdmin link</li>
+                </ul>
+
+                <h4 style="margin: 30px 0 15px 0; font-weight: bold;">PHẦN 2: SETUP DATABASE TRÊN HOSTING</h4>
+                <ul>
+                    <li>Đăng nhập cPanel/hosting control panel</li>
+                    <li>Tạo MySQL database: đặt tên phù hợp (vd: lab14_product_db)</li>
+                    <li>Tạo MySQL user: đặt mật khẩu mạnh (tối thiểu 16 ký tự, mix hoa/thường/số/kí tự đặc biệt)</li>
+                    <li>Cấp ALL PRIVILEGES cho user trên database vừa tạo</li>
+                    <li>Ghi lại host database (thường là localhost, nhưng có host riêng thì ghi rõ)</li>
+                    <li>Đăng nhập phpMyAdmin hosting test kết nối</li>
+                    <li>Lưu thông tin DB vào file config hoặc notes an toàn</li>
+                </ul>
+
+                <h4 style="margin: 30px 0 15px 0; font-weight: bold;">PHẦN 3: UPLOAD SOURCE CODE</h4>
+                <ul>
+                    <li>Kết nối FTP bằng FileZilla hoặc tool tương tự</li>
+                    <li>Upload toàn bộ folder lab14_product_manager vào public_html</li>
+                    <li>Kiểm tra cấu trúc thư mục trên server khớp với local (views, models, controllers, etc)</li>
+                    <li>Kiểm tra file index.php, config/database.php, helpers/flash.php có đầy đủ</li>
+                    <li>Upload folder public/assets/css, public/assets/js, public/assets/images</li>
+                    <li>Tạo folder public/uploads nếu chưa có (via FTP hoặc SSH)</li>
+                    <li>Tạo folder storage/logs nếu chưa có (via FTP hoặc SSH)</li>
+                </ul>
+
+                <h4 style="margin: 30px 0 15px 0; font-weight: bold;">PHẦN 4: CẤU HÌNH QUYỀN TRUY CẬP & PERMISSIONS</h4>
+                <ul>
+                    <li>Cấp quyền đọc-ghi cho thư mục public/uploads: chmod 755 (via FTP hoặc SSH)</li>
+                    <li>Cấp quyền đọc-ghi cho thư mục storage/logs: chmod 755 (via FTP hoặc SSH)</li>
+                    <li>Cấp quyền đọc cho config folder: chmod 750 (không cho phép write)</li>
+                    <li>Cấp quyền đọc cho views, controllers, models folder: chmod 750</li>
+                    <li>Kiểm tra tệp .htaccess có tồn tại và cấu hình đúng</li>
+                    <li>Test upload file ảnh từ giao diện web để xác nhận quyền ghi</li>
+                </ul>
+
+                <h4 style="margin: 30px 0 15px 0; font-weight: bold;">PHẦN 5: IMPORT DỮ LIỆU DATABASE</h4>
+                <ul>
+                    <li>Chuẩn bị file db.sql (export từ local)</li>
+                    <li>Đăng nhập phpMyAdmin hosting</li>
+                    <li>Chọn database lab14_product_db vừa tạo</li>
+                    <li>Vào tab Import → Chọn file db.sql</li>
+                    <li>Giữ nguyên các setting mặc định (charset utf8mb4) → Nhấn Go</li>
+                    <li>Kiểm tra table lab14_product có dữ liệu (tab Browse)</li>
+                    <li>Nếu lỗi, xem lỗi chi tiết và sửa db.sql nếu cần (vd: tên table, field)</li>
+                </ul>
+
+                <h4 style="margin: 30px 0 15px 0; font-weight: bold;">PHẦN 6: CẬP NHẬT CẤU HÌNH ỨNG DỤNG</h4>
+                <ul>
+                    <li>Sửa config/database.php với thông tin DB production:</li>
+                    <li>private $host = hosting_db_host;</li>
+                    <li>private $db_name = database_name;</li>
+                    <li>private $user = database_user;</li>
+                    <li>private $pass = database_password;</li>
+                    <li>Sửa lại index.php nếu cần (enable/disable error display)</li>
+                    <li>Upload lại file config lên server via FTP</li>
+                    <li>Xóa file .htaccess cũ nếu gây lỗi (hoặc đơn giản hóa thành RewriteEngine Off)</li>
+                </ul>
+
+                <h4 style="margin: 30px 0 15px 0; font-weight: bold;">PHẦN 7: KIỂM THỬ CHỨC NĂNG</h4>
+                <ul>
+                    <li>Truy cập URL ứng dụng trên hosting: http://yourdomain.com/lab14_product_manager/</li>
+                    <li>Kiểm tra trang danh sách sản phẩm hiển thị đúng (từ database)</li>
+                    <li>Test phân trang: nhấn Next, Previous, số trang → kiểm tra dữ liệu đúng</li>
+                    <li>Test CRUD:
+                        <ul>
+                            <li>Thêm sản phẩm mới (xem flash message "Thêm sản phẩm thành công")</li>
+                            <li>Xem chi tiết sản phẩm (click nút "Xem")</li>
+                            <li>Chỉnh sửa sản phẩm (click nút "Sửa" → thay đổi tên/giá → save)</li>
+                            <li>Xóa sản phẩm (click nút "Xóa" → xác nhận → kiểm tra xóa thành công)</li>
+                        </ul>
+                    </li>
+                    <li>Test upload ảnh:
+                        <ul>
+                            <li>Thêm/sửa sản phẩm với upload ảnh JPG, PNG</li>
+                            <li>Kiểm tra ảnh hiển thị đúng trong danh sách và chi tiết</li>
+                            <li>Test upload ảnh dung lượng lớn > 2MB → xem lỗi phù hợp</li>
+                            <li>Test upload file không phải ảnh (.txt, .exe) → xem lỗi phù hợp</li>
+                        </ul>
+                    </li>
+                    <li>Test flash message: thao tác mỗi hành động → xem thông báo alert bootstrap</li>
+                    <li>Test POST-Redirect-GET: sau khi submit form → không duplicate khi F5</li>
+                </ul>
+
+                <h4 style="margin: 30px 0 15px 0; font-weight: bold;">PHẦN 8: BACKUP & SECURITY</h4>
+                <ul>
+                    <li>Backup source code: download toàn bộ folder từ FTP</li>
+                    <li>Backup database: export SQL định kỳ (hàng tuần)</li>
+                    <li>Kiểm tra không có file debug hoặc file tạm (temp files, .git)</li>
+                    <li>Kiểm tra không có phpinfo() file trên server</li>
+                    <li>Kiểm tra error_reporting = 0 hoặc display_errors = Off trên production</li>
+                    <li>Kiểm tra log file được ghi (cat storage/logs/app.log)</li>
+                    <li>Set up automated backup nếu hosting có hỗ trợ</li>
+                    <li>Ghi lại thời gian deploy, phiên bản ứng dụng, người deploy</li>
+                </ul>
+
+                <h4 style="margin: 30px 0 15px 0; font-weight: bold;">PHẦN 9: TROUBLESHOOTING & MONITORING</h4>
+                <ul>
+                    <li>Nếu lỗi 500: kiểm tra PHP error log (via cPanel/SSH)</li>
+                    <li>Nếu lỗi kết nối DB: test connection via phpMyAdmin hoặc telnet</li>
+                    <li>Nếu upload ảnh lỗi: kiểm tra quyền folder public/uploads (chmod 755)</li>
+                    <li>Nếu không thấy ảnh: kiểm tra đường dẫn trong HTML (view source)</li>
+                    <li>Nếu pagination lỗi: kiểm tra SQL COUNT(*) và LIMIT OFFSET</li>
+                    <li>Kiểm tra log file liên tục trong vài giờ đầu deploy</li>
+                    <li>Monitor server resources (CPU, RAM, disk) nếu có traffic cao</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- PAGE BREAK -->
+        <div class="page-break"></div>
+
+        <!-- 4. TOPIC 3 -->
+        <div class="section">
+            <h2>4. TOPIC 3 – LOG LỖI & XỬ LÝ LỖI TRIỂN KHAI THƯỜNG GẶP</h2>
+
+            <h3>4.1 Cơ chế ghi log ra file storage/logs/app.log</h3>
+            <div class="subsection">
+                <p style="text-align: justify;">
+                    Hệ thống log giúp ghi nhận mọi hoạt động, lỗi, và cảnh báo của ứng dụng. Thay vì hiển thị lỗi cho end-user (nguy hiểm), ta ghi vào file để admin debug sau.
+                </p>
+
+                <h4 style="margin-top: 15px; font-weight: bold;">Cấu trúc Logger Helper</h4>
+                <div class="code-block">
+// helpers/logger.php
+&lt;?php
+class Logger {
+    private static $log_file = __DIR__ . '/../storage/logs/app.log';
+    
+    public static function log($message, $level = 'INFO') {
+        $timestamp = date('Y-m-d H:i:s');
+        $ip = $_SERVER['REMOTE_ADDR'] ?? 'CLI';
+        $log_entry = "[$timestamp] [$level] [IP: $ip] $message\n";
+        
+        // Tạo folder logs nếu chưa có
+        if (!is_dir(dirname(self::$log_file))) {
+            mkdir(dirname(self::$log_file), 0755, true);
+        }
+        
+        file_put_contents(self::$log_file, $log_entry, FILE_APPEND);
+    }
+    
+    public static function info($message) {
+        self::log($message, 'INFO');
+    }
+    
+    public static function error($message) {
+        self::log($message, 'ERROR');
+    }
+    
+    public static function warning($message) {
+        self::log($message, 'WARNING');
+    }
+    
+    public static function debug($message) {
+        self::log($message, 'DEBUG');
+    }
+}
+                </div>
+
+                <p style="text-align: justify; margin-top: 15px;">
+                    Sử dụng Logger trong ứng dụng:
+                </p>
+                <div class="code-block">
+// index.php
+require_once 'helpers/logger.php';
+
+// Log khi ứng dụng khởi động
+Logger::info('Application started');
+
+// Log lỗi kết nối DB
+if (!$db) {
+    Logger::error('Database connection failed');
+}
+
+// Log action user
+Logger::info("User action: {$_GET['action']} from IP: {$_SERVER['REMOTE_ADDR']}");
+                </div>
+            </div>
+
+            <h3>4.2 Ghi nhận các loại lỗi thường gặp</h3>
+            <div class="subsection">
+                <h4 style="margin-top: 15px; font-weight: bold;">a) Lỗi kết nối database</h4>
+                <div class="code-block">
+// config/database.php
+public function connect() {
+    try {
+        $this->conn = new mysqli($this->host, $this->user, 
+                                  $this->pass, $this->db_name, $this->port);
+        
+        if ($this->conn->connect_error) {
+            Logger::error("DB Connection Error: " . $this->conn->connect_error);
+            return false;
+        }
+        
+        Logger::info("Database connected successfully");
+        return $this->conn;
+    } catch (Exception $e) {
+        Logger::error("Exception during DB connection: " . $e->getMessage());
+        return false;
+    }
+}
+                </div>
+
+                <h4 style="margin-top: 15px; font-weight: bold;">b) Lỗi upload ảnh (đuôi file, dung lượng)</h4>
+                <div class="code-block">
+// controllers/ProductController.php
+private function handleImageUpload($file) {
+    // Kiểm tra kích thước
+    if ($file['size'] > 2 * 1024 * 1024) {
+        Logger::warning("Upload rejected: File too large ({$file['size']} bytes) 
+                        from {$_SERVER['REMOTE_ADDR']}");
+        return ['success' => false, 'error' => 'Dung lượng file vượt quá 2MB!'];
+    }
+    
+    // Kiểm tra đuôi file
+    $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+    if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp'])) {
+        Logger::warning("Upload rejected: Invalid extension .{$ext} 
+                        from {$_SERVER['REMOTE_ADDR']}");
+        return ['success' => false, 'error' => 'Chỉ cho phép upload file: jpg, jpeg, png, webp!'];
+    }
+    
+    // Kiểm tra MIME type
+    $finfo = finfo_open(FILEINFO_MIME_TYPE);
+    $mimeType = finfo_file($finfo, $file['tmp_name']);
+    
+    if (!in_array($mimeType, ['image/jpeg', 'image/png', 'image/webp'])) {
+        Logger::warning("Upload rejected: Invalid MIME type {$mimeType}");
+        return ['success' => false, 'error' => 'File không phải là ảnh hợp lệ!'];
+    }
+    
+    // Upload thành công
+    Logger::info("File uploaded successfully: {$file['name']} ({$file['size']} bytes)");
+    return ['success' => true, 'filename' => $newFilename];
+}
+                </div>
+
+                <h4 style="margin-top: 15px; font-weight: bold;">c) Lỗi exception (try–catch)</h4>
+                <div class="code-block">
+// index.php
+try {
+    switch ($action) {
+        case 'list':
+            $controller->index();
+            break;
+        case 'store':
+            $controller->store();
+            break;
+        // ... other cases
+        default:
+            $controller->index();
+            break;
+    }
+} catch (Exception $e) {
+    $error_msg = "Exception caught: " . $e->getMessage() . 
+                 " (Line: " . $e->getLine() . ")";
+    Logger::error($error_msg);
+    
+    // Hiển thị lỗi generic cho user, không leak chi tiết
+    set_flash('error', 'Có lỗi xảy ra. Vui lòng thử lại sau.', 'error');
+    header('Location: index.php?action=list');
+    exit;
+}
+                </div>
+            </div>
+
+            <h3>4.3 Tắt hiển thị lỗi chi tiết trên production</h3>
+            <div class="subsection">
+                <p style="text-align: justify;">
+                    Trên production, tuyệt đối không được hiển thị chi tiết lỗi cho end-user (vì sẽ leak thông tin nhạy cảm). Sửa index.php:
+                </p>
+                <div class="code-block">
+// index.php
+// Xác định môi trường
+$env = getenv('APP_ENV') ?: 'development';
+
+if ($env === 'production') {
+    // Production: tắt hiển thị lỗi
+    error_reporting(E_ALL);
+    ini_set('display_errors', '0');
+    ini_set('log_errors', '1');
+    ini_set('error_log', __DIR__ . '/storage/logs/php_errors.log');
+} else {
+    // Development: hiển thị lỗi
+    error_reporting(E_ALL);
+    ini_set('display_errors', '1');
+    ini_set('log_errors', '1');
+}
+                </div>
+
+                <p style="text-align: justify; margin-top: 15px;">
+                    Hoặc sửa php.ini trên server (nếu có access):
+                </p>
+                <div class="code-block">
+; php.ini
+error_reporting = E_ALL              ; Log tất cả lỗi
+display_errors = Off                 ; Không hiển thị lỗi
+log_errors = On                      ; Ghi log vào file
+error_log = /path/to/storage/logs/php_errors.log
+                </div>
+            </div>
+
+            <h3>4.4 Xử lý các lỗi triển khai thường gặp</h3>
+            <div class="subsection">
+                <h4 style="margin-top: 15px; font-weight: bold;">❌ Lỗi 1: HTTP 500 Internal Server Error</h4>
+                <p style="margin-left: 20px;"><strong>Nguyên nhân phổ biến:</strong></p>
+                <ul style="margin-left: 40px;">
+                    <li>Lỗi syntax PHP (missing semicolon, bracket)</li>
+                    <li>Kết nối database thất bại</li>
+                    <li>Include file không tồn tại (path sai)</li>
+                    <li>Quyền thư mục không đủ (permissions 777 để PHP ghi file)</li>
+                    <li>Memory limit vượt quá</li>
+                </ul>
+                <p style="margin-left: 20px;"><strong>Cách xử lý:</strong></p>
+                <ul style="margin-left: 40px;">
+                    <li>Kiểm tra PHP error log: <code>tail -f /path/to/php_errors.log</code></li>
+                    <li>Kiểm tra Apache error log: <code>tail -f /var/log/apache2/error.log</code></li>
+                    <li>Enable display_errors tạm thời để debug (rồi tắt lại)</li>
+                    <li>Kiểm tra quyền folder: <code>chmod 755 public/uploads storage/logs</code></li>
+                    <li>Kiểm tra PHP memory_limit trong php.ini</li>
+                    <li>Check syntax: <code>php -l index.php</code></li>
+                </ul>
+
+                <h4 style="margin-top: 20px; font-weight: bold;">❌ Lỗi 2: Kết nối database thất bại</h4>
+                <p style="margin-left: 20px;"><strong>Triệu chứng:</strong> "Database connection failed" message xuất hiện</p>
+                <p style="margin-left: 20px;"><strong>Nguyên nhân:</strong></p>
+                <ul style="margin-left: 40px;">
+                    <li>Host database sai (localhost vs IP hosting)</li>
+                    <li>Tên database, username, password sai</li>
+                    <li>MySQL server không chạy</li>
+                    <li>User không có quyền truy cập database</li>
+                    <li>Firewall chặn port 3306</li>
+                </ul>
+                <p style="margin-left: 20px;"><strong>Cách xử lý:</strong></p>
+                <ul style="margin-left: 40px;">
+                    <li>Kiểm tra cấu hình trong config/database.php</li>
+                    <li>Test kết nối bằng phpMyAdmin (xem có vào được không)</li>
+                    <li>Kiểm tra MySQL service chạy: <code>systemctl status mysql</code></li>
+                    <li>Kiểm tra user/pass: vào phpMyAdmin → User accounts → kiểm tra quyền</li>
+                    <li>Test bằng command: <code>mysql -h host -u user -p password database</code></li>
+                    <li>Nếu host là IP khác, kiểm tra firewall rule cho port 3306</li>
+                    <li>Log thông tin lỗi chi tiết: <code>Logger::error("MySQL Error: " . $conn->error);</code></li>
+                </ul>
+
+                <h4 style="margin-top: 20px; font-weight: bold;">❌ Lỗi 3: Upload ảnh thất bại</h4>
+                <p style="margin-left: 20px;"><strong>Triệu chứng:</strong> Thêm sản phẩm với ảnh → lỗi "Lỗi khi upload file"</p>
+                <p style="margin-left: 20px;"><strong>Nguyên nhân:</strong></p>
+                <ul style="margin-left: 40px;">
+                    <li>Thư mục public/uploads không tồn tại</li>
+                    <li>Thư mục public/uploads không có quyền ghi (permissions 777)</li>
+                    <li>Disk space đầy</li>
+                    <li>PHP upload_max_filesize quá nhỏ</li>
+                    <li>MIME type check quá chặt</li>
+                </ul>
+                <p style="margin-left: 20px;"><strong>Cách xử lý:</strong></p>
+                <ul style="margin-left: 40px;">
+                    <li>Tạo thư mục nếu chưa có: <code>mkdir -p public/uploads</code></li>
+                    <li>Cấp quyền ghi: <code>chmod 755 public/uploads</code> (hoặc 777 nếu cần)</li>
+                    <li>Kiểm tra disk space: <code>df -h</code></li>
+                    <li>Kiểm tra PHP config: <code>php -i | grep upload</code></li>
+                    <li>Nếu cần tăng, sửa php.ini: <code>upload_max_filesize = 100M</code></li>
+                    <li>Debug MIME check: Log giá trị MIME type nhận được</li>
+                    <li>Kiểm tra move_uploaded_file(): Log đường dẫn destination</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; font-weight: bold;">❌ Lỗi 4: Include file không đúng đường dẫn</h4>
+                <p style="margin-left: 20px;"><strong>Triệu chứng:</strong> "Fatal error: require_once(...): Failed opening required" hoặc file không tìm thấy</p>
+                <p style="margin-left: 20px;"><strong>Nguyên nhân:</strong></p>
+                <ul style="margin-left: 40px;">
+                    <li>Path relative không chính xác (views/layout/header.php thay vì __DIR__ . '/../views/...')</li>
+                    <li>File không upload lên server hoặc upload thiếu</li>
+                    <li>Tên file sai (case-sensitive trên Linux)</li>
+                </ul>
+                <p style="margin-left: 20px;"><strong>Cách xử lý:</strong></p>
+                <ul style="margin-left: 40px;">
+                    <li>Sử dụng absolute path: <code>include __DIR__ . '/../views/products/index.php';</code></li>
+                    <li>Kiểm tra file tồn tại: <code>if (file_exists($path)) { include $path; }</code></li>
+                    <li>Verify cấu trúc folder trên server vs local</li>
+                    <li>Check tên file có khác hoa/thường không (Linux case-sensitive)</li>
+                    <li>Log path đang include: <code>Logger::debug("Including: " . $full_path);</code></li>
+                    <li>Re-upload toàn bộ folder từ local lên server</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; font-weight: bold;">❌ Lỗi 5: Phân trang không hoạt động</h4>
+                <p style="margin-left: 20px;"><strong>Triệu chứng:</strong> Click next/prev → lỗi 404 hoặc không chuyển trang</p>
+                <p style="margin-left: 20px;"><strong>Nguyên nhân:</strong></p>
+                <ul style="margin-left: 40px;">
+                    <li>.htaccess RewriteEngine chặn URL</li>
+                    <li>Query string page parameter không được truyền đúng</li>
+                    <li>PHP không nhận $_GET['page']</li>
+                    <li>SQL LIMIT/OFFSET sai logic</li>
+                </ul>
+                <p style="margin-left: 20px;"><strong>Cách xử lý:</strong></p>
+                <ul style="margin-left: 40px;">
+                    <li>Kiểm tra .htaccess: đơn giản hóa hoặc tắt RewriteEngine</li>
+                    <li>Debug URL: xem browser URL bar có query string không (index.php?action=list&page=2)</li>
+                    <li>Log $_GET: <code>Logger::debug("GET params: " . json_encode($_GET));</code></li>
+                    <li>Kiểm tra CountAll() trả về số đúng</li>
+                    <li>Kiểm tra SQL: log query được thực thi</li>
+                    <li>Test pagination bằng URL trực tiếp: ?page=1, ?page=2, etc</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- PAGE BREAK -->
+        <div class="page-break"></div>
+
+        <!-- 5. KẾT LUẬN -->
+        <div class="section">
+            <h2>5. KẾT LUẬN</h2>
+
+            <h3>5.1 Đánh giá kết quả đạt được</h3>
+            <div class="subsection">
+                <p style="text-align: justify;">
+                    Thông qua Lab 15, dự án Quản lý Sản phẩm đã được nâng cấp từ một ứng dụng phát triển đơn thuần thành một sản phẩm sẵn sàng triển khai trên production. Các kết quả chính:
+                </p>
+                <ul>
+                    <li><strong>✅ Cấu trúc dự án chuẩn</strong>: Tổ chức theo MVC, tách biệt cấu hình, log, upload folder rõ ràng và dễ bảo trì.</li>
+                    <li><strong>✅ Deploy thành công</strong>: Ứng dụng chạy ổn định trên hosting với database riêng, tất cả tính năng hoạt động đúng (CRUD, upload, phân trang, flash message).</li>
+                    <li><strong>✅ Bảo mật cấu hình</strong>: Không hard-code mật khẩu database, sử dụng environment variable phù hợp với chuẩn production.</li>
+                    <li><strong>✅ Hệ thống log hoàn chỉnh</strong>: Ghi nhận các lỗi, cảnh báo, và thông tin debug vào file log, giúp nhanh chóng phát hiện và xử lý sự cố.</li>
+                    <li><strong>✅ Xử lý lỗi chuyên nghiệp</strong>: Tắt hiển thị lỗi chi tiết trên production, thay vào đó là thông báo generic cho user, nhưng admin vẫn có log đầy đủ để debug.</li>
+                    <li><strong>✅ Checklist triển khai</strong>: Danh sách chi tiết từng bước setup, cấu hình, kiểm thử, backup, giúp người vận hành dễ dàng hoàn thành deployment.</li>
+                </ul>
+            </div>
+
+            <h3>5.2 Ý nghĩa thực tế của việc deploy, cấu hình và log</h3>
+            <div class="subsection">
+                <p style="text-align: justify;">
+                    <strong>1. Deploy (Triển khai):</strong> Giúp người phát triển hiểu được quy trình đưa sản phẩm từ máy local lên server thực tế. Trong công việc, không phải lúc nào dev cũng tự deploy, nhưng hiểu được process này sẽ giúp tránh các lỗi không đáng có (quên upload folder, sai cấu hình) và hợp tác tốt hơn với DevOps team.
+                </p>
+
+                <p style="text-align: justify;">
+                    <strong>2. Cấu hình (Configuration):</strong> Giáo dục về bảo mật và quản lý cấu hình. Tuyệt đối không hard-code mật khẩu là nguyên tắc vàng mà bất kỳ công ty IT nào cũng tuân thủ. Việc tách config ra giúp dễ dàng thay đổi cấu hình giữa các môi trường (dev, test, production) mà không cần sửa code.
+                </p>
+
+                <p style="text-align: justify;">
+                    <strong>3. Log (Ghi nhật ký):</strong> Ghi log là kỹ năng thiết yếu trong ngành IT. Khi ứng dụng gặp sự cố trên production, first thing to do là xem log. Log tốt sẽ giúp định vị lỗi nhanh chóng (trong vòng vài phút), log tệ sẽ khiến debugging kéo dài cả ngày. Ngoài ra, log cũng dùng để audit (kiểm tra hoạt động của user), monitoring (theo dõi hiệu suất), và alerting (cảnh báo lỗi).
+                </p>
+
+                <p style="text-align: justify;">
+                    <strong>💡 Kết hợp ba yếu tố này</strong> giúp xây dựng một ứng dụng web chuyên nghiệp:
+                </p>
+                <ul>
+                    <li>Deploy đúng → Ứng dụng chạy ổn định trên server</li>
+                    <li>Cấu hình tốt → Bảo mật, dễ bảo trì, flexible giữa các environment</li>
+                    <li>Log chi tiết → Nhanh chóng phát hiện, debug, và xử lý lỗi</li>
+                </ul>
+
+                <p style="text-align: justify; margin-top: 15px;">
+                    Trong quy trình SDLC (Software Development Life Cycle) thực tế, ba bước này luôn diễn ra liên tục: code → test → deploy → monitor (log) → fix → code lại. Hiểu rõ từng bước sẽ giúp sinh viên bước vào công ty với nền tảng vững chắc.
+                </p>
+            </div>
+
+            <h3>5.3 Các bài học rút ra</h3>
+            <div class="subsection">
+                <ul>
+                    <li><strong>Bảo mật:</strong> Luôn coi trọng bảo mật từ bước design. Không hard-code sensitive data, sử dụng environment variable, hash password, validate input, escape output.</li>
+                    <li><strong>Cấu hình:</strong> Tách cấu hình khỏi code. Sử dụng config file hoặc environment variable tuỳ theo quy mô dự án.</li>
+                    <li><strong>Logging:</strong> Ghi log có định dạng, có timestamp, có level (DEBUG, INFO, WARNING, ERROR), giúp sau này dễ parse và analyze.</li>
+                    <li><strong>Testing:</strong> Trước khi deploy, luôn test đầy đủ tất cả tính năng trên local. Sau deploy, test lại trên production (smoke test).</li>
+                    <li><strong>Documentation:</strong> Viết tài liệu deploy, cấu hình, troubleshooting giúp người khác (hoặc bản thân sau này) dễ hiểu và xử lý sự cố.</li>
+                    <li><strong>Automation:</strong> Khi dự án lớn, hãy tự động hóa deploy bằng CI/CD pipeline (Jenkins, GitLab CI, GitHub Actions). Điều này sẽ tiết kiệm thời gian và giảm lỗi con người.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="footer">
+            <h3 style="margin-bottom: 15px;">Sinh viên thực hiện</h3>
+            <p><strong>Họ tên:</strong> [Vũ Văn Nam]</p>
+            <p><strong>MSSV:</strong> [20230254]</p>
+            <p><strong>Lớp:</strong> [IT14.1]</p>
+            <p><strong>Ngày nộp:</strong> <span id="current-date"></span></p>
+        </div>
+    </div>
+
+    <script>
+        // Tự động điền ngày hiện tại
+        const today = new Date();
+        const dateStr = today.toLocaleDateString('vi-VN');
+        document.getElementById('current-date').textContent = dateStr;
+    </script>
+</body>
+</html>
